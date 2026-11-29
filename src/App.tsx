@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowRight,
   Database,
   Flag,
   Github,
@@ -42,10 +41,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <ToastHost />
       <Header section={section} setSection={setSection} />
-      <main>
-        {section === 'verifier' && <Hero stats={stats} />}
+      <main id="main-content" tabIndex={-1}>
+        {section === 'verifier' && <Hero stats={stats} onNavigate={setSection} />}
         <SectionContent section={section} />
       </main>
       <Footer />
@@ -60,16 +60,17 @@ function Header({ section, setSection }: { section: Section; setSection: (s: Sec
     { id: 'registry', label: 'Fraud Registry', icon: <Flag className="h-4 w-4" /> },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-navy-700/50 bg-navy-960/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-navy-700/50 bg-navy-960/80 backdrop-blur-md" role="banner">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <button onClick={() => setSection('verifier')} className="shrink-0">
+        <button onClick={() => setSection('verifier')} className="shrink-0" aria-label="Go to OfferTrust home — Offer Verifier">
           <Logo />
         </button>
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex items-center gap-1" aria-label="Primary navigation">
           {navs.map((n) => (
             <button
               key={n.id}
               onClick={() => setSection(n.id)}
+              aria-current={section === n.id ? 'page' : undefined}
               className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
                 section === n.id
                   ? 'bg-emerald-500/15 text-emerald-300'
@@ -85,12 +86,13 @@ function Header({ section, setSection }: { section: Section; setSection: (s: Sec
           href="#verifier"
           onClick={(e) => { e.preventDefault(); setSection('verifier'); }}
           className="btn-primary !px-3.5 !py-2 hidden sm:inline-flex"
+          aria-label="Try the AI offer verifier now"
         >
-          <Sparkles className="h-4 w-4" /> Try now
+          <Sparkles className="h-4 w-4" aria-hidden="true" /> Try now
         </a>
       </div>
       {/* mobile nav */}
-      <div className="md:hidden border-t border-navy-700/50 px-4 py-2 flex gap-1 overflow-x-auto scrollbar-thin">
+      <nav className="md:hidden border-t border-navy-700/50 px-4 py-2 flex gap-1 overflow-x-auto scrollbar-thin" aria-label="Mobile navigation">
         {navs.map((n) => (
           <button
             key={n.id}
@@ -103,14 +105,14 @@ function Header({ section, setSection }: { section: Section; setSection: (s: Sec
             {n.label}
           </button>
         ))}
-      </div>
+      </nav>
     </header>
   );
 }
 
-function Hero({ stats }: { stats: { blacklist: number; reports: number; compRecords: number } }) {
+function Hero({ stats, onNavigate }: { stats: { blacklist: number; reports: number; compRecords: number }; onNavigate: (s: Section) => void }) {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden" aria-label="OfferTrust introduction">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-10 right-[10%] h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
         <div className="absolute bottom-0 left-[5%] h-72 w-72 rounded-full bg-navy-500/20 blur-3xl" />
@@ -118,7 +120,7 @@ function Hero({ stats }: { stats: { blacklist: number; reports: number; compReco
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-12 sm:pt-24 sm:pb-16">
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
           <span className="badge border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 mb-5 animate-fade-in-up">
-            <ShieldCheck className="h-3.5 w-3.5" /> Transparent &amp; Verified Recruitment
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Transparent &amp; Verified Recruitment
           </span>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] animate-fade-in-up">
             Don't trust an offer letter
@@ -131,36 +133,36 @@ function Hero({ stats }: { stats: { blacklist: number; reports: number; compReco
             backed by verified evidence.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 animate-fade-in-up">
-            <a href="#verifier" className="btn-primary !px-5 !py-3">
-              <ScanLine className="h-4 w-4" /> Verify an offer letter
+            <a href="#verifier" className="btn-primary !px-5 !py-3" aria-label="Go to the offer letter verifier">
+              <ScanLine className="h-4 w-4" aria-hidden="true" /> Verify an offer letter
             </a>
-            <a href="#registry" className="btn-secondary !px-5 !py-3">
-              <Flag className="h-4 w-4" /> Browse blacklist registry
-            </a>
+            <button onClick={() => onNavigate('registry')} className="btn-secondary !px-5 !py-3" aria-label="Browse the blacklist registry">
+              <Flag className="h-4 w-4" aria-hidden="true" /> Browse blacklist registry
+            </button>
           </div>
         </div>
 
         {/* Stats */}
         <div className="mt-14 grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-3xl mx-auto animate-fade-in-up">
-          <StatCard icon={<ShieldCheck className="h-5 w-5" />} value={stats.blacklist} label="Blacklisted entities" />
-          <StatCard icon={<Flag className="h-5 w-5" />} value={stats.reports} label="Fraud reports filed" />
-          <StatCard icon={<Lock className="h-5 w-5" />} value={stats.compRecords} label="Vaulted CTC records" />
+          <StatCard icon={<ShieldCheck className="h-5 w-5" aria-hidden="true" />} value={stats.blacklist} label="Blacklisted entities" />
+          <StatCard icon={<Flag className="h-5 w-5" aria-hidden="true" />} value={stats.reports} label="Fraud reports filed" />
+          <StatCard icon={<Lock className="h-5 w-5" aria-hidden="true" />} value={stats.compRecords} label="Vaulted CTC records" />
         </div>
 
         {/* Trust pillars */}
         <div className="mt-14 grid gap-5 sm:grid-cols-3 max-w-5xl mx-auto">
           <Pillar
-            icon={<ScanLine className="h-6 w-6" />}
+            icon={<ScanLine className="h-6 w-6" aria-hidden="true" />}
             title="AI Offer Verifier"
             desc="Paste or upload an offer letter to get an instant Trust Score with red-flag breakdown."
           />
           <Pillar
-            icon={<Lock className="h-6 w-6" />}
+            icon={<Lock className="h-6 w-6" aria-hidden="true" />}
             title="Consent Vault"
             desc="Salary details stay encrypted until a candidate or HR toggles consent to share."
           />
           <Pillar
-            icon={<ShieldCheck className="h-6 w-6" />}
+            icon={<ShieldCheck className="h-6 w-6" aria-hidden="true" />}
             title="Fraud Registry"
             desc="A searchable, evidence-backed blacklist of fake recruiters reported by the community."
           />
@@ -172,12 +174,12 @@ function Hero({ stats }: { stats: { blacklist: number; reports: number; compReco
 
 function StatCard({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
   return (
-    <div className="card p-4 text-center">
-      <div className="mx-auto h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400 mb-2">
+    <div className="card p-4 text-center" role="img" aria-label={`${label}: ${value}`}>
+      <div className="mx-auto h-9 w-9 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400 mb-2" aria-hidden="true">
         {icon}
       </div>
-      <p className="text-2xl font-bold text-white">{value}</p>
-      <p className="text-xs text-slate-500 mt-0.5">{label}</p>
+      <p className="text-2xl font-bold text-white" aria-hidden="true">{value}</p>
+      <p className="text-xs text-slate-500 mt-0.5" aria-hidden="true">{label}</p>
     </div>
   );
 }
@@ -185,7 +187,7 @@ function StatCard({ icon, value, label }: { icon: React.ReactNode; value: number
 function Pillar({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="card p-5 transition hover:border-emerald-500/40 hover:-translate-y-0.5">
-      <div className="h-11 w-11 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 mb-3">
+      <div className="h-11 w-11 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 mb-3" aria-hidden="true">
         {icon}
       </div>
       <h3 className="font-semibold text-white">{title}</h3>
@@ -250,7 +252,7 @@ function FeatureHeader({
   return (
     <div id={id} className="max-w-3xl animate-fade-in-up">
       <div className="flex items-center gap-2 mb-3">
-        <span className="h-8 w-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400">
+        <span className="h-8 w-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400" aria-hidden="true">
           {icon}
         </span>
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400/80">{eyebrow}</span>
@@ -263,7 +265,7 @@ function FeatureHeader({
 
 function Footer() {
   return (
-    <footer className="border-t border-navy-700/50 mt-8">
+    <footer className="border-t border-navy-700/50 mt-8" role="contentinfo">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="max-w-md">
@@ -274,14 +276,14 @@ function Footer() {
             </p>
           </div>
           <div className="flex flex-col gap-2 text-sm text-slate-500">
-            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-400" /> Evidence-backed verification</span>
-            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-emerald-400" /> Community-driven reporting</span>
-            <span className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-emerald-400" /> Transparent compensation</span>
+            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Evidence-backed verification</span>
+            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Community-driven reporting</span>
+            <span className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Transparent compensation</span>
           </div>
         </div>
         <div className="mt-8 pt-6 border-t border-navy-700/40 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600">© 2026 OfferTrust. Demo build — sample data for illustration only.</p>
-          <div className="flex items-center gap-3 text-slate-500">
+          <div className="flex items-center gap-3 text-slate-500" aria-hidden="true">
             <Database className="h-4 w-4" />
             <Github className="h-4 w-4" />
             <Twitter className="h-4 w-4" />

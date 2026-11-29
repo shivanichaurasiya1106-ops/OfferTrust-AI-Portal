@@ -20,6 +20,26 @@
   ::selection {
     @apply bg-emerald-500/30 text-white;
   }
+  /* Visible keyboard focus ring on all focusable elements (WCAG 2.4.7 / 2.4.11) */
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-400 ring-offset-2 ring-offset-navy-960 rounded-sm;
+  }
+  /* Respect reduced motion (WCAG 2.3.3) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  /* Skip link for keyboard users (WCAG 2.4.1) */
+  .skip-link {
+    @apply absolute left-2 top-2 z-[200] -translate-y-16 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-navy-960 transition-transform;
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
 }
 
 @layer components {
@@ -39,7 +59,7 @@
     @apply btn text-slate-300 hover:text-white hover:bg-navy-800/60;
   }
   .input {
-    @apply w-full rounded-lg border border-navy-700 bg-navy-950/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20;
+    @apply w-full rounded-lg border border-navy-700 bg-navy-950/60 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/20 aria-[invalid=true]:border-rose-500 aria-[invalid=true]:ring-rose-500/20;
   }
   .label {
     @apply block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5;
