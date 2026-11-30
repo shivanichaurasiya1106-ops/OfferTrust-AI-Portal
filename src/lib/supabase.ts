@@ -44,7 +44,7 @@ export type BlacklistedEntity = {
   entity_type: 'recruiter' | 'company' | 'domain';
   fraud_type: string;
   description: string;
-  evidence_links: string[];
+  evidence_links: string;
   status: 'submitted' | 'under_review' | 'verified' | 'rejected';
   created_at: string;
 };
