@@ -12,6 +12,11 @@ const MAX_TEXT = 12000;
 const MAX_NAME = 200;
 const MAX_DESC = 4000;
 
+/**
+ * Strip HTML tags, neutralise dangerous protocol handlers, remove control
+ * characters and truncate to `max` characters. Returns an empty string for
+ * non-string input.
+ */
 export function sanitizeText(raw: string, max = MAX_TEXT): string {
   if (typeof raw !== 'string') return '';
   let s = raw.slice(0, max);
@@ -26,16 +31,22 @@ export function sanitizeText(raw: string, max = MAX_TEXT): string {
   return s.trim();
 }
 
+/** Sanitise a short name/title field (max 200 chars). */
 export function sanitizeName(raw: string): string {
   return sanitizeText(raw, MAX_NAME);
 }
 
+/** Sanitise a longer description field (max 4,000 chars). */
 export function sanitizeDescription(raw: string): string {
   return sanitizeText(raw, MAX_DESC);
 }
 
 const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
+/**
+ * Validate an email address against an RFC-ish pattern. Returns false for
+ * addresses longer than 254 characters.
+ */
 export function validateEmail(email: string): boolean {
   if (!email || email.length > 254) return false;
   return EMAIL_RE.test(email);
@@ -44,6 +55,7 @@ export function validateEmail(email: string): boolean {
 // ---- CSRF token simulation (per session, in-memory) ----
 let _csrfToken: string | null = null;
 
+/** Generate and store a new per-session CSRF token (32 random bytes hex). */
 export function generateCsrfToken(): string {
   const arr = new Uint8Array(32);
   crypto.getRandomValues(arr);
@@ -51,11 +63,16 @@ export function generateCsrfToken(): string {
   return _csrfToken;
 }
 
+/** Return the current session CSRF token, generating one if needed. */
 export function getCsrfToken(): string {
   if (!_csrfToken) generateCsrfToken();
   return _csrfToken!;
 }
 
+/**
+ * Verify a submitted CSRF token against the session token using a
+ * constant-time comparison to prevent timing attacks.
+ */
 export function verifyCsrfToken(token: string | null | undefined): boolean {
   if (!token || !_csrfToken) return false;
   if (token.length !== _csrfToken.length) return false;
@@ -68,6 +85,10 @@ export function verifyCsrfToken(token: string | null | undefined): boolean {
 }
 
 // ---- SHA-256 hashing (Web Crypto) ----
+/**
+ * Compute the SHA-256 fingerprint of `text` using the Web Crypto API and
+ * return it as a 64-character lowercase hex string.
+ */
 export async function sha256(text: string): Promise<string> {
   const enc = new TextEncoder().encode(text);
   const buf = await crypto.subtle.digest('SHA-256', enc);
@@ -79,6 +100,11 @@ type Bucket = { tokens: number; lastRefill: number };
 
 export type RateLimitResult = { allowed: boolean; retryAfterSec: number; remaining: number };
 
+/**
+ * Client-side token-bucket rate limiter. Each `key` gets an independent
+ * bucket that refills over time; `check()` returns whether the action is
+ * allowed and how long to wait if not.
+ */
 export class RateLimiter {
   private buckets = new Map<string, Bucket>();
   constructor(

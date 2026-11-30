@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { analyzeOfferLetter, SAMPLE_OFFERS, type ScanResult } from '@/lib/offerAnalyzer';
+import { offerScanSchema, validateForm } from '@/lib/schemas';
 import { Spinner } from '@/components/ui';
 import { sanitizeText, sha256, scanLimiter } from '@/lib/security';
 import { toast } from '@/components/Toast';
@@ -27,9 +28,13 @@ export function OfferVerifier() {
   const fileRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  async function runScan() {
+  const runScan = useCallback(async () => {
     const trimmed = text.trim();
-    if (trimmed.length < 30) return;
+    const validation = validateForm(offerScanSchema, { text: trimmed });
+    if (!validation.success) {
+      toast({ msg: validation.errors.text ?? 'Offer text is too short to scan.', type: 'error' });
+      return;
+    }
     const limited = scanLimiter.check('offer-scan');
     if (!limited.allowed) {
       toast({
@@ -41,28 +46,25 @@ export function OfferVerifier() {
     setPhase('scanning');
     setResult(null);
     setHash(null);
-    // Compute SHA-256 fingerprint of the (sanitized) offer text
     const fingerprint = await sha256(sanitizeText(trimmed));
     setHash(fingerprint);
-    // Simulate AI processing
     setTimeout(() => {
       setResult(analyzeOfferLetter(trimmed));
       setPhase('done');
     }, 1400);
-  }
+  }, [text]);
 
-  function loadSample(t: string, label?: string) {
+  const loadSample = useCallback((t: string, label?: string) => {
     setText(t);
     setFileName(label ? `sample: ${label}` : null);
     setResult(null);
     setHash(null);
     setPhase('idle');
-  }
+  }, []);
 
-  function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+  const onFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    // Basic size guard (5 MB)
     if (file.size > 5 * 1024 * 1024) {
       toast({ msg: 'File is too large (max 5 MB).', type: 'error' });
       return;
@@ -77,40 +79,52 @@ export function OfferVerifier() {
       setPhase('idle');
     };
     reader.readAsText(file);
-  }
+  }, []);
 
-  function clearAll() {
+  const clearAll = useCallback(() => {
     setText('');
     setResult(null);
     setHash(null);
     setFileName(null);
     setPhase('idle');
     if (fileRef.current) fileRef.current.value = '';
-  }
+  }, []);
 
-  const scoreColor =
-    result?.verdict === 'danger'
-      ? 'text-rose-400'
-      : result?.verdict === 'caution'
-        ? 'text-amber-400'
-        : 'text-emerald-400';
+  const scoreColor = useMemo(
+    () =>
+      result?.verdict === 'danger'
+        ? 'text-rose-400'
+        : result?.verdict === 'caution'
+          ? 'text-amber-400'
+          : 'text-emerald-400',
+    [result?.verdict],
+  );
 
-  const ringColor =
-    result?.verdict === 'danger'
-      ? 'stroke-rose-400'
-      : result?.verdict === 'caution'
-        ? 'stroke-amber-400'
-        : 'stroke-emerald-400';
+  const ringColor = useMemo(
+    () =>
+      result?.verdict === 'danger'
+        ? 'stroke-rose-400'
+        : result?.verdict === 'caution'
+          ? 'stroke-amber-400'
+          : 'stroke-emerald-400',
+    [result?.verdict],
+  );
 
   const circumference = 2 * Math.PI * 52;
-  const dashOffset = circumference * (1 - (result?.trustScore ?? 0) / 100);
+  const dashOffset = useMemo(
+    () => circumference * (1 - (result?.trustScore ?? 0) / 100),
+    [result?.trustScore, circumference],
+  );
 
-  const verdictLabel =
-    result?.verdict === 'danger'
-      ? 'High risk — likely fraudulent offer'
-      : result?.verdict === 'caution'
-        ? 'Caution — red flags detected'
-        : 'Likely safe — structurally legitimate';
+  const verdictLabel = useMemo(
+    () =>
+      result?.verdict === 'danger'
+        ? 'High risk — likely fraudulent offer'
+        : result?.verdict === 'caution'
+          ? 'Caution — red flags detected'
+          : 'Likely safe — structurally legitimate',
+    [result?.verdict],
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">

@@ -15,11 +15,11 @@ import {
   sanitizeName,
   sanitizeDescription,
   sanitizeText,
-  validateEmail,
   formLimiter,
   getCsrfToken,
   verifyCsrfToken,
 } from '@/lib/security';
+import { fraudReportSchema, validateForm } from '@/lib/schemas';
 
 type Tab = 'registry' | 'report';
 
@@ -315,13 +315,9 @@ function ReportFormFields({ onSubmitted, onCancel }: { onSubmitted: () => void; 
       toast({ msg: 'Security token invalid. Please reload the page.', type: 'error' });
       return;
     }
-    const errs: Record<string, string> = {};
-    if (!form.reporter_name.trim()) errs.reporter_name = 'Your name is required';
-    if (!validateEmail(form.reporter_email)) errs.reporter_email = 'A valid email is required';
-    if (!form.entity_name.trim()) errs.entity_name = 'Entity name is required';
-    if (form.description.trim().length < 10) errs.description = 'Please describe what happened (min 10 chars)';
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) {
+    const validation = validateForm(fraudReportSchema, form);
+    if (!validation.success) {
+      setErrors(validation.errors);
       toast({ msg: 'Please fix the highlighted fields.', type: 'error' });
       return;
     }

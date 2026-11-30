@@ -1,8 +1,16 @@
 import { useState } from 'react';
 
-// Deterministic heuristic "AI" scanner that detects common fake-offer red flags.
-// Not a real ML model — it pattern-matches signals real fraud offers exhibit.
+/**
+ * Deterministic heuristic "AI" scanner that detects common fake-offer red flags.
+ *
+ * Not a real ML model — it pattern-matches signals real fraud offers exhibit.
+ * The scanner is fully synchronous and side-effect free so it is trivially
+ * unit-testable.
+ */
 
+/**
+ * A single red-flag signal detected in an offer letter.
+ */
 type Flag = {
   id: string;
   label: string;
@@ -45,15 +53,31 @@ const POSITIVE_SIGNALS: RegExp[] = [
   /company\s*name|registered\s*office|cin|gst/i,
 ];
 
+/**
+ * The complete output of an offer-letter scan.
+ */
 export type ScanResult = {
+  /** 0–100 trust score (higher = more trustworthy). */
   trustScore: number;
+  /** Bucketed verdict derived from the trust score. */
   verdict: 'safe' | 'caution' | 'danger';
+  /** Red flags detected, each with a weight deducted from the score. */
   flags: Flag[];
+  /** Positive legitimacy signals found in the text. */
   positives: string[];
+  /** True when the text is short + generic — possible duplicate template. */
   duplicateHint: boolean;
+  /** Human-readable summary of the verdict. */
   summary: string;
 };
 
+/**
+ * Analyse an offer-letter string and return a trust score with red-flag and
+ * positive-signal breakdowns.
+ *
+ * @param text - The raw offer-letter text pasted or uploaded by the user.
+ * @returns A {@link ScanResult} with score, verdict, flags and summary.
+ */
 export function analyzeOfferLetter(text: string): ScanResult {
   const lower = text.toLowerCase();
   const flags: Flag[] = [];
@@ -118,6 +142,10 @@ export function analyzeOfferLetter(text: string): ScanResult {
   return { trustScore, verdict, flags, positives, duplicateHint, summary };
 }
 
+/**
+ * Three ready-to-use sample offers covering a scam, a legitimate letter, and
+ * an inflated-salary fresher bait — used by the verifier UI for instant testing.
+ */
 export const SAMPLE_OFFERS: { label: string; text: string }[] = [
   {
     label: 'Suspicious offer (fee + WhatsApp)',
@@ -152,6 +180,10 @@ Share bank details and KYC documents to careers@globaltech-recruitments.net`,
   },
 ];
 
+/**
+ * Local toast hook (kept for backwards compatibility; the app uses the global
+ * ToastHost + imperative `toast()` helper instead).
+ */
 export function useToast() {
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' | 'info' } | null>(null);
   const show = (msg: string, type: 'success' | 'error' | 'info' = 'success') => {

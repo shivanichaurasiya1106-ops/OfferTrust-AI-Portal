@@ -1,5 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
+/**
+ * Supabase client singleton. Reads connection details from the pre-populated
+ * environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) and
+ * disables session persistence since the app is a no-auth demo.
+ */
+
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -11,6 +17,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: { persistSession: false },
 });
 
+/** A verified blacklisted recruiter, company, or domain entry. */
 export type BlacklistedEntity = {
   id: string;
   entity_type: 'recruiter' | 'company' | 'domain';
@@ -28,7 +35,7 @@ export type BlacklistedEntity = {
   created_at: string;
 };
 
-export type FraudReport = {
+/** A user-submitted recruitment fraud report. */
   id: string;
   reporter_name: string;
   reporter_email: string;
@@ -42,7 +49,7 @@ export type FraudReport = {
   created_at: string;
 };
 
-export type CompensationRecord = {
+/** A consent-locked salary / CTC verification record. */
   id: string;
   role_title: string;
   company_name: string;
