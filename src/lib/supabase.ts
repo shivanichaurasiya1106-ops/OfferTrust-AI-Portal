@@ -36,6 +36,7 @@ export type BlacklistedEntity = {
 };
 
 /** A user-submitted recruitment fraud report. */
+ export interface FraudReport {
   id: string;
   reporter_name: string;
   reporter_email: string;
@@ -49,6 +50,7 @@ export type BlacklistedEntity = {
   created_at: string;
 };
 
+export interface SalaryVerification {
 /** A consent-locked salary / CTC verification record. */
   id: string;
   role_title: string;
