@@ -4,7 +4,7 @@
 
 - OfferTrust — AI-powered tool that detects fake job offer letters ("AI Fake Job Offer Letter Detector").
 - Built and branded by Shivani Chaurasiya; personal portfolio-adjacent project.
-- Owner cares about Google search visibility: title, meta description, canonical, and social tags should consistently include "OfferTrust by Shivani Chaurasiya - AI Fake Job Offer Letter Detector".
+- Owner actively pursues Google search visibility: title, meta description, canonical, social tags consistently include "OfferTrust by Shivani Chaurasiya - AI Fake Job Offer Letter Detector".
 
 ## Brand personality & voice
 
@@ -12,17 +12,19 @@
 
 ## Visual design & UX direction
 
-- Dark theme; emerald appears to be the primary accent color, rose for emphasis/hearts.
-- Footer pattern: centered credit line above existing copyright, prominent but not disruptive.
-- App has three core features (per existing page structure); preserve existing design/features when making changes.
+- Dark theme; emerald as primary accent, rose for emphasis/hearts.
+- Footer pattern: centered credit line above copyright, prominent but not disruptive.
+- Three core features per existing page structure; preserve existing design/features when making changes.
 
 ## Decisions, constraints & rationale
 
 - Stack: Vite + React, Tailwind, lucide-react icons, `@/` path alias (see `.bolt/prompt`).
 - SEO handled via index.html: title, meta description, author, keywords, canonical, Open Graph + Twitter cards — all keyword-consistent with the brand phrase.
+- Google site verification meta tag added to index.html head (content `80FsCkvXeXxcG6Wf8uZ-z6C-c-I7M9n_N-P-R-S`); owner is setting up Google Search Console.
 - Clean up unused imports when removing UI elements to keep builds passing.
 
 ## Open questions & assumptions
 
-- No deployment/Hosting domain confirmed; canonical link may need updating when a production URL is known.
-- Whether more SEO work (sitemap, robots.txt, structured data) is wanted later is unknown.
+- Production domain unconfirmed; canonical link may need updating when known.
+- Search Console verification pending (site must be reachable at the declared domain for verification to succeed).
+- Possible follow-up SEO work (sitemap, robots.txt, structured data) once Search Console is active — not yet requested.
