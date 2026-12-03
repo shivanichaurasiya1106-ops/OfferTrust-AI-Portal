@@ -20,7 +20,7 @@
 
 - Stack: Vite + React, Tailwind, lucide-react icons, `@/` path alias (see `.bolt/prompt`).
 - SEO handled via index.html: title, meta description, author, keywords, canonical, Open Graph + Twitter cards — all keyword-consistent with the brand phrase.
-- Google site verification meta tag added to index.html head (content `80FsCkvXeXxcG6Wf8uZ-z6C-c-I7M9n_N-P-R-S`); owner is setting up Google Search Console.
+- Google site verification meta tag (latest value `8OFsCkveXxcG6W1nhNhTUfdgXqPsWQUbJ3Xs6H-fMiU`, replaced earlier token) lives in index.html head; owner is setting up Google Search Console.
 - Clean up unused imports when removing UI elements to keep builds passing.
 
 ## Open questions & assumptions
