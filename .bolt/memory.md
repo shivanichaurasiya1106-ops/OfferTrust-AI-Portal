@@ -2,13 +2,13 @@
 
 ## Product intent & audience
 
-- OfferTrust — AI-powered tool that detects fake job offer letters ("AI Fake Job Offer Letter Detector").
+- OfferTrust — AI-powered tool that detects fake job offer letters and verifies recruiter authenticity; positioned as a "Fake Offer Letter & Recruitment Verification Portal."
 - Built and branded by Shivani Chaurasiya; personal portfolio-adjacent project.
-- Owner actively pursues Google search visibility: title, meta description, canonical, social tags consistently include "OfferTrust by Shivani Chaurasiya - AI Fake Job Offer Letter Detector".
+- Owner actively pursues Google search visibility; SEO tags, social cards, and branding are kept keyword-consistent across index.html.
 
 ## Brand personality & voice
 
-- Trustworthy, professional, personal-brand-forward; credit lines use warm accent styling (emerald for name, rose for ❤️).
+- Trustworthy, professional, scam-protection-focused messaging; personal-brand-forward with warm accent styling (emerald for name, rose for ❤️).
 
 ## Visual design & UX direction
 
@@ -19,8 +19,9 @@
 ## Decisions, constraints & rationale
 
 - Stack: Vite + React, Tailwind, lucide-react icons, `@/` path alias (see `.bolt/prompt`).
-- SEO handled via index.html: title, meta description, author, keywords, canonical, Open Graph + Twitter cards — all keyword-consistent with the brand phrase.
-- Google site verification meta tag (latest value `8OFsCkveXxcG6W1nhNhTUfdgXqPsWQUbJ3Xs6H-fMiU`, replaced earlier token) lives in index.html head; owner is setting up Google Search Console.
+- SEO handled via index.html: title, meta description, keywords, author, canonical, Open Graph + Twitter cards — all kept in sync when wording changes.
+- Current SEO wording (owner-specified, 2024 update): Title "OfferTrust - Fake Offer Letter & Recruitment Verification Portal"; description emphasizes instant verification, recruiter authenticity, scam protection; keywords include "OfferTrust, Offer Trust, offer letter verification, fake job offer check, recruitment scam detector, verify offer letter". This superseded the earlier "OfferTrust by Shivani Chaurasiya - AI Fake Job Offer Letter Detector" phrasing.
+- Google site verification meta tag must remain intact in index.html head (owner is setting up Google Search Console); treat it as protected on any index.html edit.
 - Clean up unused imports when removing UI elements to keep builds passing.
 
 ## Open questions & assumptions
