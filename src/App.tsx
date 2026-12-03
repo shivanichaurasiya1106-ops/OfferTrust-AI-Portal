@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
-  Database,
   Flag,
-  Github,
   Lock,
   ScanLine,
   ShieldCheck,
   Sparkles,
   TrendingUp,
-  Twitter,
   Users,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
@@ -281,13 +278,13 @@ function Footer() {
             <span className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-emerald-400" aria-hidden="true" /> Transparent compensation</span>
           </div>
         </div>
-        <div className="mt-8 pt-6 border-t border-navy-700/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="mt-8 pt-6 border-t border-navy-700/40 flex flex-col items-center gap-3 text-center">
+          <p className="text-sm font-medium text-slate-300">
+            Designed &amp; Built with <span className="text-rose-400" aria-hidden="true">&#10084;&#65039;</span> by{' '}
+            <span className="text-emerald-400 font-semibold">Shivani Chaurasiya</span>
+            <span className="text-slate-500"> | AI-Powered Recruitment Offer Verifier</span>
+          </p>
           <p className="text-xs text-slate-600">© 2026 OfferTrust. Demo build — sample data for illustration only.</p>
-          <div className="flex items-center gap-3 text-slate-500" aria-hidden="true">
-            <Database className="h-4 w-4" />
-            <Github className="h-4 w-4" />
-            <Twitter className="h-4 w-4" />
-          </div>
         </div>
       </div>
     </footer>
